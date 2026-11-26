@@ -110,6 +110,56 @@
         </article>
       </section>
 
+      <section class="health-extras" aria-label="Health distribution and email alert preview">
+        <article class="distribution-card">
+          <div class="extras-heading">
+            <div>
+              <span class="extras-eyebrow">AT A GLANCE</span>
+              <h2>Status distribution</h2>
+            </div>
+            <span class="demo-only-tag">DEMO DATA</span>
+          </div>
+          <div class="distribution-content">
+            <div class="status-donut" [style.background]="statusChartGradient" role="img" [attr.aria-label]="statusChartLabel">
+              <div class="donut-center"><strong>{{ healthRows.length }}</strong><span>integrations</span></div>
+            </div>
+            <div class="status-legend">
+              <div class="legend-row" *ngFor="let item of statusBreakdown">
+                <span class="legend-dot" [class]="item.status"></span>
+                <span>{{ item.label }}</span>
+                <strong>{{ item.count }}</strong>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="notification-card">
+          <div class="extras-heading">
+            <div>
+              <span class="extras-eyebrow">EMAIL NOTIFICATIONS</span>
+              <h2>Transition alert preview</h2>
+            </div>
+            <span class="demo-only-tag">NO EMAIL SENT</span>
+          </div>
+          <p class="notification-description">A sample message for when an integration transitions to degraded or unhealthy.</p>
+          <details class="email-preview">
+            <summary>Preview sample email</summary>
+            <div class="email-content">
+              <div class="email-field"><span>To</span><strong>Platform Ops team (demo)</strong></div>
+              <div class="email-field"><span>Subject</span><strong>Integration health needs attention</strong></div>
+              <p *ngIf="attentionRows.length; else noAlerts">These integrations are currently flagged in the synthetic sample:</p>
+              <ul *ngIf="attentionRows.length">
+                <li *ngFor="let row of attentionRows">
+                  <strong>{{ row.definition.name }}</strong> · {{ row.status }} · {{ row.errorRate | number:'1.2-2' }}% errors · p95 {{ row.p95LatencyMs }} ms
+                </li>
+              </ul>
+              <ng-template #noAlerts><p>No integrations are currently flagged in this sample.</p></ng-template>
+              <p class="email-disclaimer">This is mock data for testing. A daily 8:00 AM Eastern digest requires server-side SendGrid configuration.</p>
+            </div>
+          </details>
+        </article>
+      </section>
+
       <section class="integrations-section" id="integrations">
         <div class="section-heading">
           <div>

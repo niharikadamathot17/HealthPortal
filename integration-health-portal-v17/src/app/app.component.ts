@@ -35,6 +35,12 @@ interface IntegrationHealth {
   latestRequestAt: number;
 }
 
+interface StatusCount {
+  status: HealthStatus;
+  label: string;
+  count: number;
+}
+
 const INTEGRATIONS: IntegrationDefinition[] = [
   {
     id: 'payroll',
@@ -194,6 +200,45 @@ export class AppComponent implements OnInit, OnDestroy {
 
   get attentionCount(): number {
     return this.healthRows.filter((row) => row.status !== 'healthy').length;
+  }
+
+  get attentionRows(): IntegrationHealth[] {
+    return this.healthRows.filter((row) => row.status !== 'healthy');
+  }
+
+  get statusBreakdown(): StatusCount[] {
+    return [
+      {
+        status: 'healthy',
+        label: 'Healthy',
+        count: this.healthRows.filter((row) => row.status === 'healthy').length,
+      },
+      {
+        status: 'degraded',
+        label: 'Degraded',
+        count: this.healthRows.filter((row) => row.status === 'degraded').length,
+      },
+      {
+        status: 'unhealthy',
+        label: 'Unhealthy',
+        count: this.healthRows.filter((row) => row.status === 'unhealthy').length,
+      },
+    ];
+  }
+
+  get statusChartGradient(): string {
+    const total = this.healthRows.length;
+    if (!total) return 'conic-gradient(#eceef2 0deg 360deg)';
+
+    const [healthy, degraded] = this.statusBreakdown.map((item) => item.count);
+    const healthyEnd = (healthy / total) * 100;
+    const degradedEnd = ((healthy + degraded) / total) * 100;
+
+    return `conic-gradient(#4dae82 0% ${healthyEnd}%, #e5ae59 ${healthyEnd}% ${degradedEnd}%, #e4766f ${degradedEnd}% 100%)`;
+  }
+
+  get statusChartLabel(): string {
+    return this.statusBreakdown.map(({ label, count }) => `${count} ${label.toLowerCase()}`).join(', ');
   }
 
   get topPriority(): IntegrationHealth | undefined {

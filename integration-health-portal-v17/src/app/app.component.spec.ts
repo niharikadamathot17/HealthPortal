@@ -20,6 +20,15 @@ describe('AppComponent', () => {
     expect(app.selectedWindow).toBe(1);
   });
 
+  it('should summarize all integrations in the status chart', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const app = fixture.componentInstance;
+
+    expect(app.statusBreakdown.reduce((total, item) => total + item.count, 0)).toBe(5);
+    expect(app.statusChartGradient).toContain('conic-gradient');
+  });
+
   it('should switch sidebar views and apply the attention filter', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
