@@ -1,0 +1,200 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Relay home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M7 16h5l3-7 5 14 3-7h2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+      <span class="brand-name">relay<span>.</span></span>
+    </a>
+
+    <div class="workspace-label">WORKSPACE</div>
+    <nav class="primary-nav" aria-label="Main navigation">
+      <button class="nav-item" type="button" [class.active]="activeSection === 'overview'" [attr.aria-pressed]="activeSection === 'overview'" (click)="navigateTo('overview')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="4" rx="1.5"/><rect x="13.5" y="10.5" width="7" height="10" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+        Overview
+      </button>
+      <button class="nav-item" type="button" [class.active]="activeSection === 'integrations'" [attr.aria-pressed]="activeSection === 'integrations'" (click)="navigateTo('integrations')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5 6 6a3.5 3.5 0 0 0-5 5l3 3a3.5 3.5 0 0 0 5 0l2-2"/><path d="m15.5 15.5 2.5 2.5a3.5 3.5 0 0 0 5-5l-3-3a3.5 3.5 0 0 0-5 0l-2 2"/><path d="m8 16 8-8"/></svg>
+        Integrations
+        <span class="nav-count">{{ integrations.length }}</span>
+      </button>
+      <button class="nav-item" type="button" [class.active]="activeSection === 'attention'" [attr.aria-pressed]="activeSection === 'attention'" (click)="navigateTo('attention')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+        Needs attention
+        <span class="nav-count attention-count">{{ attentionCount }}</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-note">
+        <span class="note-icon" aria-hidden="true">i</span>
+        <div>
+          <strong>Demo workspace</strong>
+          <p>Showing synthetic request data</p>
+        </div>
+      </div>
+      <div class="user-profile">
+        <div class="avatar">JD</div>
+        <div class="user-copy"><strong>Jordan Davis</strong><span>Operations</span></div>
+        <button class="more-button" type="button" aria-label="Account options">···</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content" id="overview">
+    <header class="topbar">
+      <div class="breadcrumbs"><span>Workspace</span><span class="crumb-divider">/</span><strong>Overview</strong></div>
+      <div class="topbar-right">
+        <span class="environment-pill"><span class="environment-dot"></span> Monitoring</span>
+        <button class="icon-button" type="button" aria-label="Help and support">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.3-1.8 2.7M12 17.2h.01"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> {{ displayDate }}</div>
+          <h1>Good morning, Jordan <span class="wave">✦</span></h1>
+          <p class="page-subtitle">Here’s how your integrations are doing today.</p>
+        </div>
+        <div class="heading-actions">
+          <span class="demo-badge"><span></span> SYNTHETIC DATA</span>
+          <button class="refresh-button" type="button" (click)="refresh()" [disabled]="isRefreshing">
+            <svg [class.spinning]="isRefreshing" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4.9 9a7.5 7.5 0 0 1 12.4-2.8L20 9M4 17v-5h5"/><path d="M19.1 15a7.5 7.5 0 0 1-12.4 2.8L4 15"/></svg>
+            {{ isRefreshing ? 'Refreshing' : 'Refresh' }}
+          </button>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="Integration summary">
+        <article class="summary-card overall-card">
+          <div class="card-topline"><span>OVERALL HEALTH</span><span class="status-pulse" [class]="overallStatus"></span></div>
+          <div class="overall-value">
+            <span class="health-icon" [class]="overallStatus">
+              <svg *ngIf="overallStatus === 'healthy'" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+              <svg *ngIf="overallStatus !== 'healthy'" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3h.01"/><path d="M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+            </span>
+            <div><strong>{{ overallStatus === 'healthy' ? 'All systems healthy' : overallStatus === 'degraded' ? 'Some systems degraded' : 'Needs attention' }}</strong><span>{{ attentionCount }} of {{ integrations.length }} integrations need a look</span></div>
+          </div>
+          <div class="card-footnote"><span class="mini-check">✓</span> Evaluated over the last {{ selectedWindow }} hour{{ selectedWindow === 1 ? '' : 's' }}</div>
+        </article>
+
+        <article class="summary-card">
+          <div class="card-topline"><span>SUCCESS RATE</span><span class="metric-context">last {{ selectedWindow }}h</span></div>
+          <div class="metric-value">{{ overallSuccessRate | number:'1.2-2' }}<span class="metric-unit">%</span></div>
+          <div class="metric-caption"><span class="metric-dot green"></span> Across {{ totalRequests | number }} requests</div>
+          <div class="mini-bars success-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+
+        <article class="summary-card">
+          <div class="card-topline"><span>INTEGRATIONS</span><span class="metric-context">connected</span></div>
+          <div class="metric-value">{{ integrations.length }}<span class="metric-unit">/ {{ integrations.length }}</span></div>
+          <div class="metric-caption"><span class="metric-dot blue-dot"></span> All endpoints responding</div>
+          <div class="integration-markers" aria-hidden="true">
+            <span *ngFor="let integration of integrations" [class]="'marker ' + integration.color"></span>
+          </div>
+        </article>
+
+        <article class="summary-card attention-card">
+          <div class="card-topline"><span>NEEDS ATTENTION</span><span class="attention-symbol">!</span></div>
+          <div class="metric-value">{{ attentionCount }}<span class="metric-unit"> integration{{ attentionCount === 1 ? '' : 's' }}</span></div>
+          <button class="text-action" type="button" (click)="toggleAttentionOnly()">
+            {{ showAttentionOnly ? 'Show all integrations' : 'Review flagged integrations' }}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+          <div class="attention-accent"><span></span><span></span><span></span><span></span></div>
+        </article>
+      </section>
+
+      <section class="integrations-section" id="integrations">
+        <div class="section-heading">
+          <div>
+            <div class="section-title-row"><h2>Integration health</h2><span class="count-chip">{{ filteredRows.length }}</span></div>
+            <p class="section-description">A live view of the systems connected to your workspace.</p>
+          </div>
+          <div class="section-controls">
+            <div class="window-switcher" role="group" aria-label="Evaluation time window">
+              <button *ngFor="let window of timeWindows" type="button" [class.selected]="selectedWindow === window" (click)="setWindow(window)" [attr.aria-pressed]="selectedWindow === window">{{ window }}h</button>
+            </div>
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg>
+              <input type="search" placeholder="Search integrations" aria-label="Search integrations" [(ngModel)]="searchTerm">
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">INTEGRATION</th>
+                <th scope="col">STATUS</th>
+                <th scope="col">SUCCESS RATE <span class="info-dot" title="Successful requests divided by all requests in the selected window">i</span></th>
+                <th scope="col">ERROR RATE</th>
+                <th scope="col">P95 LATENCY <span class="info-dot" title="95% of requests completed at or below this latency">i</span></th>
+                <th scope="col">REQUESTS</th>
+                <th scope="col">LAST REQUEST</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of filteredRows">
+                <td>
+                  <div class="integration-cell">
+                    <span [class]="'integration-icon ' + row.definition.color">{{ row.definition.initials }}</span>
+                    <span class="integration-name"><strong>{{ row.definition.name }}</strong><small>{{ row.definition.category }}</small></span>
+                  </div>
+                </td>
+                <td><span class="status-label" [class]="row.status"><span class="status-dot"></span>{{ row.status === 'healthy' ? 'Healthy' : row.status === 'degraded' ? 'Degraded' : 'Unhealthy' }}</span></td>
+                <td>
+                  <div class="rate-cell">
+                    <strong>{{ (100 - row.errorRate) | number:'1.2-2' }}%</strong>
+                    <span class="rate-track"><span [class]="row.status" [style.width.%]="100 - row.errorRate"></span></span>
+                  </div>
+                </td>
+                <td><span class="error-value" [class.warning]="row.errorRate >= errorThresholds.degraded">{{ row.errorRate | number:'1.2-2' }}%</span></td>
+                <td><span class="latency-value" [class.warning]="row.p95LatencyMs >= latencyThresholds.degraded">{{ row.p95LatencyMs }}<small> ms</small></span></td>
+                <td class="request-count">{{ row.requestCount | number }}</td>
+                <td class="last-request">{{ formatTime(row.latestRequestAt) }}<span class="fresh-dot"></span></td>
+              </tr>
+              <tr *ngIf="filteredRows.length === 0">
+                <td class="empty-state" colspan="7">No integrations match your search.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span>Showing <strong>{{ filteredRows.length }}</strong> of {{ integrations.length }} integrations</span>
+          <span class="updated-label"><span class="fresh-dot"></span> Updated {{ formatTime(lastUpdated) }}</span>
+        </div>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="insight-card incident-card">
+          <div class="insight-icon incident-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+          </div>
+          <div class="insight-copy"><span class="insight-kicker">TOP PRIORITY</span><h3>{{ topPriority ? topPriority.definition.name : 'All clear' }}</h3><p *ngIf="topPriority; else allClear">Error rate is above the 5% unhealthy threshold. Investigate failed requests.</p><ng-template #allClear><p>No integrations are currently in an unhealthy state.</p></ng-template></div>
+          <span class="priority-pill" *ngIf="topPriority">High priority</span>
+        </article>
+        <article class="insight-card rules-card">
+          <div class="rules-heading"><div><span class="insight-kicker">HEALTH POLICY</span><h3>How we flag issues</h3></div><span class="rules-icon">⌁</span></div>
+          <div class="rule-list">
+            <div class="rule-row"><span class="rule-color degraded"></span><span>Degraded</span><strong>≥ {{ errorThresholds.degraded }}% errors <i>or</i> ≥ {{ latencyThresholds.degraded }} ms p95</strong></div>
+            <div class="rule-row"><span class="rule-color unhealthy"></span><span>Unhealthy</span><strong>≥ {{ errorThresholds.unhealthy }}% errors <i>or</i> ≥ {{ latencyThresholds.unhealthy }} ms p95</strong></div>
+          </div>
+          <div class="rule-footnote">Rolling window · Worst integration sets overall health</div>
+        </article>
+      </section>
+
+      <footer class="page-footer">
+        <span>Demo dashboard · Synthetic request data, not connected to production systems.</span>
+        <span>Auto-refreshes every {{ refreshIntervalSeconds }} seconds</span>
+      </footer>
+    </div>
+  </main>
+</div>
